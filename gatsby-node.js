@@ -95,6 +95,15 @@ exports.createPages = async function ({ actions, graphql, reporter }) {
                   code
                 }
               }
+              ... on ContentfulCallout {
+                contentful_id
+                __typename
+                variant
+                title
+                body {
+                  raw
+                }
+              }
               ... on ContentfulAsset {
                 contentful_id
                 __typename

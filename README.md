@@ -28,7 +28,15 @@ npm run build && npm run serve   # production build at http://localhost:9000
 
 ## Adding content (no code changes needed)
 
-**Blog post:** publish a Blog Post entry in Contentful (title, slug, description, category, dateWritten, content, optional thumbnail). It appears in the Writing list, RSS feed and sitemap on the next build. Reading time is calculated automatically. Code snippets embedded as **Code Snippet** entries are syntax-highlighted using their `language` field (bash, python, yaml, json, docker, hcl/terraform, powershell, sql, etc.).
+**Blog post:** publish a Blog Post entry in Contentful (title, slug, description, category, dateWritten, content, optional thumbnail). It appears in the Writing list, RSS feed and sitemap on the next build. Reading time is calculated automatically. Code snippets embedded as **Code Snippet** entries are syntax-highlighted using their `language` field (bash, python, yaml, json, docker, hcl/terraform, powershell, sql, etc.). Tip and warning boxes are **Callout** entries embedded the same way:
+
+| Field | Contentful type | Effect |
+|---|---|---|
+| `variant` | Short text (`tip` or `warning`) | Box color and icon (teal lightbulb / amber triangle) |
+| `title` | Short text, optional | Bold heading; defaults to "Tip" / "Warning" |
+| `body` | Rich text, optional | Box content: paragraphs, lists, bold, inline code, links |
+
+The Callout content type must exist in Contentful before building, because the blog post query references it.
 
 **Project:** publish a Project entry. Optional fields used by the project cards:
 

@@ -6,26 +6,65 @@ import { BLOCKS, INLINES } from '@contentful/rich-text-types';
 import Layout from '../components/layout';
 import Seo from '../components/seo';
 import CodeBlock from '../components/codeBlock';
+import Callout from '../components/callout';
 import * as styles from '../styles/blogPost.module.css';
 
-const options = {
-  renderMark: {
-    superscript: (text) => <sup>{text}</sup>
-  },
+const renderMark = {
+  superscript: (text) => <sup>{text}</sup>
+};
+
+// Absolute http(s) links to any host other than asherbest.com (or a subdomain)
+// open in a new tab. Compare the parsed hostname, not a substring of the URL.
+const SITE_HOST = 'asherbest.com';
+const isExternal = (uri) => {
+  if (!/^https?:\/\//i.test(uri)) return false;
+  try {
+    const { hostname } = new URL(uri);
+    return hostname !== SITE_HOST && !hostname.endsWith(`.${SITE_HOST}`);
+  } catch {
+    return false;
+  }
+};
+
+const renderHyperlink = (node, children) => {
+  const { uri } = node.data;
+  const external = isExternal(uri);
+  return (
+    <a href={uri} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {children}
+    </a>
+  );
+};
+
+// Soft line breaks (Shift+Enter in Contentful) arrive as "\n"; show them.
+const renderText = (text) =>
+  text.split('\n').flatMap((part, i) => (i === 0 ? [part] : [<br key={i} />, part]));
+
+// Callout bodies are plain rich text: same marks and links, no embeds.
+const calloutOptions = {
+  renderMark,
+  renderText,
   renderNode: {
-    [INLINES.HYPERLINK]: (node, children) => {
-      const { uri } = node.data;
-      const external = /^https?:\/\//.test(uri) && !uri.includes('asherbest.com');
-      return (
-        <a href={uri} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-          {children}
-        </a>
-      );
-    },
+    [INLINES.HYPERLINK]: renderHyperlink
+  }
+};
+
+const options = {
+  renderMark,
+  renderText,
+  renderNode: {
+    [INLINES.HYPERLINK]: renderHyperlink,
     [BLOCKS.EMBEDDED_ENTRY]: (node) => {
       const target = node.data.target;
       if (target?.__typename === 'ContentfulCodeSnippet' && target.code?.code) {
         return <CodeBlock code={target.code.code} language={target.language} filePath={target.filePath} />;
+      }
+      if (target?.__typename === 'ContentfulCallout') {
+        return (
+          <Callout variant={target.variant} title={target.title}>
+            {target.body?.raw && renderRichText(target.body, calloutOptions)}
+          </Callout>
+        );
       }
       return null;
     },
