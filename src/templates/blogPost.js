@@ -13,9 +13,22 @@ const renderMark = {
   superscript: (text) => <sup>{text}</sup>
 };
 
+// Absolute http(s) links to any host other than asherbest.com (or a subdomain)
+// open in a new tab. Compare the parsed hostname, not a substring of the URL.
+const SITE_HOST = 'asherbest.com';
+const isExternal = (uri) => {
+  if (!/^https?:\/\//i.test(uri)) return false;
+  try {
+    const { hostname } = new URL(uri);
+    return hostname !== SITE_HOST && !hostname.endsWith(`.${SITE_HOST}`);
+  } catch {
+    return false;
+  }
+};
+
 const renderHyperlink = (node, children) => {
   const { uri } = node.data;
-  const external = /^https?:\/\//.test(uri) && !uri.includes('asherbest.com');
+  const external = isExternal(uri);
   return (
     <a href={uri} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
       {children}
